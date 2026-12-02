@@ -4,6 +4,7 @@ import hashlib
 import json
 import random
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -800,17 +801,14 @@ def per_query_ranking_metrics(
 
         ordered_labels = ordered["esci_label"].tolist()
 
-        gains = [
-            GAIN_VECTOR[
-                LABEL_TO_ID[label]
-            ]
-            for label in ordered_labels
-        ]
-
-        ideal_gains = sorted(
-            gains,
-            reverse=True,
-        )
+        counts = Counter(ordered_labels)
+        gains = [GAIN_VECTOR[LABEL_TO_ID[label]] for label in ordered_labels[:10]]
+        ideal_gains = []
+        for label in sorted(counts, key=lambda key: GAIN_VECTOR[LABEL_TO_ID[key]], reverse=True):
+            take = min(counts[label], 10 - len(ideal_gains))
+            ideal_gains.extend([GAIN_VECTOR[LABEL_TO_ID[label]]] * take)
+            if len(ideal_gains) == 10:
+                break
 
         observed_dcg = dcg_at_k(gains, 10)
         ideal_dcg = dcg_at_k(ideal_gains, 10)
@@ -872,7 +870,7 @@ def paired_query_bootstrap(
         validate="1:1",
     )
 
-    if len(paired) != len(lexical_query_metrics):
+    if len(paired) != len(lexical_query_metrics) or len(paired) != len(semantic_query_metrics):
         raise RuntimeError(
             "Semantic and lexical query sets differ."
         )

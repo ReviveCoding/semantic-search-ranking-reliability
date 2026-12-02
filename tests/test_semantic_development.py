@@ -151,3 +151,11 @@ def test_trainable_parameter_contract_requires_fp32() -> None:
 
     with pytest.raises(RuntimeError):
         require_fp32_trainable_parameters(layer)
+
+
+def test_bootstrap_rejects_extra_semantic_query() -> None:
+    lexical = pd.DataFrame({"query_id": [1, 2]})
+    semantic = pd.DataFrame({"query_id": [2, 3, 1]})
+
+    with pytest.raises(RuntimeError, match="query sets differ"):
+        paired_query_bootstrap(lexical, semantic, replicate_count=64, seed=91)
