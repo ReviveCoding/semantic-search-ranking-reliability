@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import sys
 from collections.abc import Sequence
+from itertools import islice
 
 import numpy as np
 
@@ -15,7 +17,7 @@ def dcg_at_k(
         raise ValueError("k must be at least 1.")
 
     gains_array = np.asarray(
-        list(gains)[:k],
+        list(islice(gains, min(k, sys.maxsize))),
         dtype=np.float64,
     )
 
