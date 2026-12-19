@@ -45,6 +45,21 @@ flowchart LR
 
 This is an offline candidate-set semantic reranking result on static ESCI relevance labels. It does not claim production deployment, CTR lift, conversion lift, advertising causality, or end-to-end retrieval quality.
 
+## Run the CPU tests
+
+From the repository root, use Python 3.13 and the same dependencies as the [CI job](.github/workflows/ci.yml).
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install ".[train,dev]"
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pytest -q
+```
+
+These tests exercise the implementation. The held-out results below come from the recorded evaluation.
+
 ## Reproducibility anchors
 
 - ESCI source commit: `7916cdf6ab75a462e77f20ab40428a10923998d5`
